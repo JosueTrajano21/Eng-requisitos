@@ -1,63 +1,11 @@
-import type { ValidationError, Vehicle, VehicleInput } from '../../types/index.js';
+import { validateVehicleInput } from '../../domain/index.js';
+import type { Vehicle } from '../../types/index.js';
 import type { VehicleRepository } from '../repositories/vehicleRepository.js';
-import { NotFoundAppError, ValidationAppError } from './errors.js';
-
-function isValidPositiveNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0;
-}
-
-function validateVehiclePayload(payload: unknown): VehicleInput {
-  if (!payload || typeof payload !== 'object') {
-    throw new ValidationAppError('Dados do veículo inválidos.', [
-      { field: 'body', message: 'Informe os dados do veículo.' },
-    ]);
-  }
-
-  const data = payload as Record<string, unknown>;
-  const errors: ValidationError[] = [];
-
-  if (typeof data.name !== 'string' || data.name.trim().length === 0) {
-    errors.push({ field: 'name', message: 'O nome do veículo é obrigatório.' });
-  }
-
-  if (!isValidPositiveNumber(data.length)) {
-    errors.push({
-      field: 'length',
-      message: 'O comprimento deve ser um número estritamente maior que zero.',
-    });
-  }
-
-  if (!isValidPositiveNumber(data.width)) {
-    errors.push({
-      field: 'width',
-      message: 'A largura deve ser um número estritamente maior que zero.',
-    });
-  }
-
-  if (!isValidPositiveNumber(data.height)) {
-    errors.push({
-      field: 'height',
-      message: 'A altura deve ser um número estritamente maior que zero.',
-    });
-  }
-
-  if (errors.length > 0) {
-    throw new ValidationAppError(
-      'Dados do veículo inválidos. Verifique o nome e as dimensões informadas.',
-      errors,
-    );
-  }
-
-  return {
-    name: (data.name as string).trim(),
-    length: data.length as number,
-    width: data.width as number,
-    height: data.height as number,
-  };
-}
+import { NotFoundAppError } from './errors.js';
 
 /**
  * Serviço de gerenciamento de veículos (RF01, RF02, RN01, RN02).
+ * Reutiliza a validação pura de domínio como fonte única da verdade para RN02.
  */
 export class VehicleService {
   constructor(private readonly repository: VehicleRepository) {}
@@ -75,12 +23,12 @@ export class VehicleService {
   }
 
   createVehicle(payload: unknown): Vehicle {
-    const validInput = validateVehiclePayload(payload);
+    const validInput = validateVehicleInput(payload);
     return this.repository.create(validInput);
   }
 
   updateVehicle(id: number, payload: unknown): Vehicle {
-    const validInput = validateVehiclePayload(payload);
+    const validInput = validateVehicleInput(payload);
     const updated = this.repository.update(id, validInput);
 
     if (!updated) {

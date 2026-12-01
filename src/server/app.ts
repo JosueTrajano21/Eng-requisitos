@@ -3,11 +3,14 @@ import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import cors from 'cors';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import { DomainValidationError } from '../domain/index.js';
 import type { ApiErrorResponse } from '../types/index.js';
 import { ProductRepository } from './repositories/productRepository.js';
 import { VehicleRepository } from './repositories/vehicleRepository.js';
+import { createCalculationRouter } from './routes/calculationRoutes.js';
 import { createProductRouter } from './routes/productRoutes.js';
 import { createVehicleRouter } from './routes/vehicleRoutes.js';
+import { CalculationService } from './services/calculationService.js';
 import { AppError } from './services/errors.js';
 import { ProductService } from './services/productService.js';
 import { VehicleService } from './services/vehicleService.js';
@@ -27,6 +30,7 @@ export function createApp(db: DatabaseSync): Express {
 
   const vehicleService = new VehicleService(vehicleRepository);
   const productService = new ProductService(productRepository);
+  const calculationService = new CalculationService(vehicleRepository, productRepository);
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -34,6 +38,7 @@ export function createApp(db: DatabaseSync): Express {
 
   app.use('/api/vehicles', createVehicleRouter(vehicleService));
   app.use('/api/products', createProductRouter(productService));
+  app.use('/api/calculations', createCalculationRouter(calculationService));
 
   // Em produção local (após npm run build), serve a interface React estática offline (RNF05)
   const clientDistDir = path.resolve(process.cwd(), 'dist', 'client');
@@ -56,6 +61,15 @@ export function createApp(db: DatabaseSync): Express {
   });
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof DomainValidationError) {
+      const body: ApiErrorResponse = {
+        error: err.message,
+        details: err.details,
+      };
+      res.status(400).json(body);
+      return;
+    }
+
     if (err instanceof AppError) {
       const body: ApiErrorResponse = {
         error: err.message,
