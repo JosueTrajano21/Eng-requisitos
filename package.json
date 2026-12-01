@@ -15,7 +15,11 @@
     "build:client": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
     "start": "node dist/server/index.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "test": "node --import tsx --test tests/integration/*.test.ts tests/non-functional/*.test.ts",
+    "test:integration": "node --import tsx --test tests/integration/*.test.ts",
+    "test:security": "node --import tsx --test tests/non-functional/security.test.ts",
+    "test:coverage": "node --experimental-test-coverage --import tsx --test tests/integration/*.test.ts tests/non-functional/*.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
