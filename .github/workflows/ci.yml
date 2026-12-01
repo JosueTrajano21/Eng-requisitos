@@ -1,0 +1,115 @@
+name: CI — Build, Testes e Carga
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, Typecheck, Testes e Cobertura (>= 70%)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificação estática de tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Build de produção (Front-end + Back-end)
+        run: npm run build
+
+      - name: Executar testes de integração e persistência
+        run: npm run test:integration
+
+      - name: Executar testes de segurança da API
+        run: npm run test:security
+
+      - name: Validar cobertura mínima de linhas (>= 70%)
+        run: |
+          node --experimental-test-coverage --test-coverage-lines=70 --import tsx --test \
+            tests/integration/*.test.ts tests/non-functional/*.test.ts
+
+      - name: Auditoria de vulnerabilidades (npm audit)
+        run: npm audit --audit-level=high
+
+      - name: Publicar artefato de build (dist)
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-dist
+          path: dist/
+          retention-days: 7
+
+  load-test:
+    name: Teste de Carga K6 (RNF02 < 3s)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Instalar dependências de produção
+        run: npm ci --omit=dev
+
+      - name: Baixar artefato de build
+        uses: actions/download-artifact@v4
+        with:
+          name: build-dist
+          path: dist/
+
+      - name: Configurar K6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Executar teste de carga K6 contra a API local
+        run: |
+          DB_PATH=/tmp/armazem-k6.db PORT=3001 HOST=127.0.0.1 node dist/server/index.js > server-k6.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3001/api/health > /dev/null; then
+              echo "Servidor pronto na tentativa $i."
+              break
+            fi
+            sleep 0.5
+          done
+
+          curl -fsS http://127.0.0.1:3001/api/health
+          echo ""
+          k6 run --summary-export=k6-summary.json tests/non-functional/load.js
+
+      - name: Publicar relatório de carga K6
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-load-report
+          path: |
+            k6-summary.json
+            server-k6.log
+          retention-days: 14
