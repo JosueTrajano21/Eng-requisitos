@@ -1,0 +1,53 @@
+npm notice run armazem-entregas@1.0.0 test
+npm notice run node --import tsx --test tests/unit/*.test.ts tests/integration/*.test.ts tests/non-functional/*.test.ts
+✔ INT07 — seleciona veículo cadastrado e recupera suas dimensões para cálculo (132.8834ms)
+✔ INT08 — calcula volume de dimensões manuais (7.3373ms)
+✔ INT09 — calcula orçamento de carga completa com preço persistido (6.8701ms)
+✔ INT10 — calcula volume comprado e percentual de ocupação (10.0495ms)
+✔ INT12 — identifica carga que ultrapassa a capacidade e emite alerta bloqueante (8.0274ms)
+✔ cálculos rejeitam dimensão inválida e IDs de veículo/produto inexistentes (15.972ms)
+✔ INT-PERSIST-01 — veículos e preços permanecem após fechar e reabrir SQLite (217.382ms)
+✔ INT-PERSIST-02 — seed inicial é idempotente e não sobrescreve preço alterado (74.2956ms)
+✔ INT05 — atualiza preço da areia e recupera o novo valor (132.698ms)
+✔ INT06 — atualiza preço da brita sem alterar o preço da areia (20.8282ms)
+✔ preços zero, negativos, nulos e textuais são rejeitados (25.6298ms)
+✔ INT01 — cadastra veículo e persiste os campos retornados pela API (131.6524ms)
+✔ INT02 — consulta a lista e recupera veículo por identificador (39.1609ms)
+✔ INT03 — edita dimensões do veículo existente (13.2187ms)
+✔ INT04 — exclui veículo e confirma que não permanece consultável (11.2043ms)
+✔ INT11 — impede cadastro e edição com dimensões inválidas (26.4446ms)
+✔ veículo inexistente retorna 404 e identificador malformado retorna 400 (4.4742ms)
+✔ SEC01 — payload SQL injection é tratado como dado e não altera a consulta (134.2525ms)
+✔ SEC02 — entradas nulas, vazias, negativas e tipos incorretos são rejeitados (44.8603ms)
+✔ SEC03 — JSON malformado retorna 400 padronizado (4.9214ms)
+✔ SEC04 — tentativas de injeção em parâmetros de ID não acessam registros (8.7001ms)
+✔ SEC05 — XSS armazenado é mantido como texto, sem execução pelo backend (5.2484ms)
+✔ SEC06 — rotas desconhecidas retornam 404 sem stack trace (5.9843ms)
+✔ Segurança CORS — permite origem local configurada e não libera origem externa arbitrária (117.3444ms)
+✔ RF06 — calculateTruckVolume calcula volume padrão da US03 (6,00 × 2,20 × 2,00 = 26,40 m³) (2.7052ms)
+✔ BVA/RNF04 — calculateTruckVolume mantém precisão decimal exata para valores muito pequenos (1.9544ms)
+✔ RF08/RNF04 — calculateFullLoadQuote calcula US04 com ROUND_HALF_UP (26,40 × 53,39 = R$ 1.409,50) (0.7716ms)
+✔ RNF04 — calculateFullLoadQuote evita erro clássico de ponto flutuante e preserva precisão intermediária (0.6921ms)
+✔ RF10 — simulatePurchaseByAmount calcula compra parcial da US05 (R$ 533,90 -> 10,00 m³ e 37,88%) (1.1209ms)
+✔ BVA/RN03 — simulatePurchaseByAmount avalia fronteira abaixo, exata (100%) e imediatamente acima (1.1973ms)
+✔ RN02 — funções de cálculo bloqueiam dimensões, preços ou valores desejados <= 0 (0.8856ms)
+✔ EP/BVA — isStrictlyPositiveNumber aceita positivos mínimos e grandes, rejeita <= 0 e inválidos (1.3852ms)
+✔ EP — validatePositiveNumber retorna null para válido e erro detalhado para inválido (1.1172ms)
+✔ EP/BVA — validateDimensions aceita medidas válidas e bloqueia valores nulos, zero ou negativos (RN02) (0.9041ms)
+✔ EP/BVA — validateVehicleInput faz trim do nome e rejeita payload inválido ou dimensões <= 0 (0.4767ms)
+✔ EP/BVA — validatePricePerM3 e validateDesiredAmount aplicam RN02 estritamente (> 0) (0.4506ms)
+✔ EP/BVA — validateTruckVolume aceita número ou string decimal positiva e rejeita inválidos (1.6586ms)
+✔ Stub/Mock — VehicleService valida antes de acionar repositório e trata 404 corretamente (3.7202ms)
+✔ Stub/Mock — ProductService atualiza preço via stub e impede payload inválido (2.6099ms)
+✔ Stub/Mock — CalculationService orquestra stubs de veículo e produto para volume, carga e simulação (5.8639ms)
+✔ RF09/RNF04 — roundToTwoDecimals e toFixedTwo aplicam ROUND_HALF_UP com exatidão (3.0438ms)
+✔ RF09 — formatDecimalPtBr, formatVolumeM3, formatCurrencyBRL e formatPercentage formatam em pt-BR (0.651ms)
+✔ EP/BVA — parseDecimalInput aceita formatos pt-BR/internacional e retorna NaN para inválidos (0.4764ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1041.8284

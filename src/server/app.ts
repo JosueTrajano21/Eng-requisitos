@@ -15,14 +15,41 @@ import { AppError } from './services/errors.js';
 import { ProductService } from './services/productService.js';
 import { VehicleService } from './services/vehicleService.js';
 
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:3001',
+  'http://127.0.0.1:3001',
+];
+
+function getAllowedOrigins(): Set<string> {
+  const configured = process.env.CORS_ORIGINS
+    ?.split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
+
+  return new Set(configured && configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS);
+}
+
 /**
  * Monta e exporta a aplicação Express conectada ao banco SQLite recebido.
  * Separada de index.ts para facilitar reutilização e futuros testes de integração.
  */
 export function createApp(db: DatabaseSync): Express {
   const app = express();
+  const allowedOrigins = getAllowedOrigins();
 
-  app.use(cors());
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.has(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
+    }),
+  );
   app.use(express.json());
 
   const vehicleRepository = new VehicleRepository(db);

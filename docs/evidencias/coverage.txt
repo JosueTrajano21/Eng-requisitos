@@ -1,0 +1,85 @@
+npm notice run armazem-entregas@1.0.0 test:coverage
+npm notice run node --experimental-test-coverage --test-coverage-lines=70 --import tsx --test tests/unit/*.test.ts tests/integration/*.test.ts tests/non-functional/*.test.ts
+✔ INT07 — seleciona veículo cadastrado e recupera suas dimensões para cálculo (164.3705ms)
+✔ INT08 — calcula volume de dimensões manuais (5.0071ms)
+✔ INT09 — calcula orçamento de carga completa com preço persistido (7.113ms)
+✔ INT10 — calcula volume comprado e percentual de ocupação (6.7741ms)
+✔ INT12 — identifica carga que ultrapassa a capacidade e emite alerta bloqueante (7.5018ms)
+✔ cálculos rejeitam dimensão inválida e IDs de veículo/produto inexistentes (19.4299ms)
+✔ INT-PERSIST-01 — veículos e preços permanecem após fechar e reabrir SQLite (257.0879ms)
+✔ INT-PERSIST-02 — seed inicial é idempotente e não sobrescreve preço alterado (238.6019ms)
+✔ INT05 — atualiza preço da areia e recupera o novo valor (132.1024ms)
+✔ INT06 — atualiza preço da brita sem alterar o preço da areia (22.1276ms)
+✔ preços zero, negativos, nulos e textuais são rejeitados (19.1608ms)
+✔ INT01 — cadastra veículo e persiste os campos retornados pela API (138.911ms)
+✔ INT02 — consulta a lista e recupera veículo por identificador (22.0772ms)
+✔ INT03 — edita dimensões do veículo existente (14.994ms)
+✔ INT04 — exclui veículo e confirma que não permanece consultável (15.767ms)
+✔ INT11 — impede cadastro e edição com dimensões inválidas (31.1105ms)
+✔ veículo inexistente retorna 404 e identificador malformado retorna 400 (6.5279ms)
+✔ SEC01 — payload SQL injection é tratado como dado e não altera a consulta (153.6828ms)
+✔ SEC02 — entradas nulas, vazias, negativas e tipos incorretos são rejeitados (32.8755ms)
+✔ SEC03 — JSON malformado retorna 400 padronizado (4.8734ms)
+✔ SEC04 — tentativas de injeção em parâmetros de ID não acessam registros (9.8006ms)
+✔ SEC05 — XSS armazenado é mantido como texto, sem execução pelo backend (5.2604ms)
+✔ SEC06 — rotas desconhecidas retornam 404 sem stack trace (9.4993ms)
+✔ Segurança CORS — permite origem local configurada e não libera origem externa arbitrária (143.4727ms)
+✔ RF06 — calculateTruckVolume calcula volume padrão da US03 (6,00 × 2,20 × 2,00 = 26,40 m³) (7.7367ms)
+✔ BVA/RNF04 — calculateTruckVolume mantém precisão decimal exata para valores muito pequenos (2.3342ms)
+✔ RF08/RNF04 — calculateFullLoadQuote calcula US04 com ROUND_HALF_UP (26,40 × 53,39 = R$ 1.409,50) (9.065ms)
+✔ RNF04 — calculateFullLoadQuote evita erro clássico de ponto flutuante e preserva precisão intermediária (0.4681ms)
+✔ RF10 — simulatePurchaseByAmount calcula compra parcial da US05 (R$ 533,90 -> 10,00 m³ e 37,88%) (1.5914ms)
+✔ BVA/RN03 — simulatePurchaseByAmount avalia fronteira abaixo, exata (100%) e imediatamente acima (3.1789ms)
+✔ RN02 — funções de cálculo bloqueiam dimensões, preços ou valores desejados <= 0 (2.4269ms)
+✔ EP/BVA — isStrictlyPositiveNumber aceita positivos mínimos e grandes, rejeita <= 0 e inválidos (1.9744ms)
+✔ EP — validatePositiveNumber retorna null para válido e erro detalhado para inválido (5.1481ms)
+✔ EP/BVA — validateDimensions aceita medidas válidas e bloqueia valores nulos, zero ou negativos (RN02) (1.7993ms)
+✔ EP/BVA — validateVehicleInput faz trim do nome e rejeita payload inválido ou dimensões <= 0 (0.5765ms)
+✔ EP/BVA — validatePricePerM3 e validateDesiredAmount aplicam RN02 estritamente (> 0) (0.5201ms)
+✔ EP/BVA — validateTruckVolume aceita número ou string decimal positiva e rejeita inválidos (1.8176ms)
+✔ Stub/Mock — VehicleService valida antes de acionar repositório e trata 404 corretamente (4.1281ms)
+✔ Stub/Mock — ProductService atualiza preço via stub e impede payload inválido (0.9306ms)
+✔ Stub/Mock — CalculationService orquestra stubs de veículo e produto para volume, carga e simulação (3.7699ms)
+✔ RF09/RNF04 — roundToTwoDecimals e toFixedTwo aplicam ROUND_HALF_UP com exatidão (2.515ms)
+✔ RF09 — formatDecimalPtBr, formatVolumeM3, formatCurrencyBRL e formatPercentage formatam em pt-BR (0.8618ms)
+✔ EP/BVA — parseDecimalInput aceita formatos pt-BR/internacional e retorna NaN para inválidos (0.6758ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1464.5403
+ℹ start of coverage report
+ℹ -------------------------------------------------------------------------
+ℹ file                     | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------------------
+ℹ src                      |        |          |         | 
+ℹ  domain                  |        |          |         | 
+ℹ   calculations.ts        | 100.00 |   100.00 |  100.00 | 
+ℹ   index.ts               | 100.00 |   100.00 |  100.00 | 
+ℹ   validators.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ  server                  |        |          |         | 
+ℹ   app.ts                 |  93.80 |    81.82 |   80.00 | 63 78-84
+ℹ   db                     |        |          |         | 
+ℹ    database.ts           | 100.00 |    85.71 |  100.00 | 
+ℹ   repositories           |        |          |         | 
+ℹ    productRepository.ts  | 100.00 |    85.71 |  100.00 | 
+ℹ    vehicleRepository.ts  |  96.08 |    86.67 |  100.00 | 48-50 63
+ℹ   routes                 |        |          |         | 
+ℹ    calculationRoutes.ts  | 100.00 |   100.00 |  100.00 | 
+ℹ    productRoutes.ts      |  86.79 |    70.00 |   85.71 | 8 14-15 37-40
+ℹ    vehicleRoutes.ts      |  96.55 |    85.71 |  100.00 | 14-15
+ℹ   services               |        |          |         | 
+ℹ    calculationService.ts |  97.76 |    97.06 |  100.00 | 79-81
+ℹ    errors.ts             | 100.00 |   100.00 |  100.00 | 
+ℹ    productService.ts     | 100.00 |   100.00 |  100.00 | 
+ℹ    vehicleService.ts     | 100.00 |   100.00 |  100.00 | 
+ℹ  utils                   |        |          |         | 
+ℹ   formatters.ts          | 100.00 |    96.30 |  100.00 | 
+ℹ   index.ts               | 100.00 |   100.00 |  100.00 | 
+ℹ -------------------------------------------------------------------------
+ℹ all files                |  98.02 |    93.96 |   97.32 | 
+ℹ -------------------------------------------------------------------------
+ℹ end of coverage report

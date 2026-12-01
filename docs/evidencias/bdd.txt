@@ -1,0 +1,6 @@
+npm notice run armazem-entregas@1.0.0 test:bdd
+npm notice run node --import tsx ./node_modules/@cucumber/cucumber/bin/cucumber-js
+
+9 scenarios (9 passed)
+47 steps (47 passed)
+0m 0.047s (0m 0.009s executing your code)

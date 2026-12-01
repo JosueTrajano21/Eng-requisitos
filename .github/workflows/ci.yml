@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Build, Typecheck, Testes e Cobertura (>= 70%)
+    name: Lint, Typecheck, Build, Testes e Cobertura (>= 70%)
     runs-on: ubuntu-latest
 
     steps:
@@ -32,11 +32,20 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Análise estática (ESLint)
+        run: npm run lint
+
       - name: Verificação estática de tipos (TypeScript)
         run: npm run typecheck
 
       - name: Build de produção (Front-end + Back-end)
         run: npm run build
+
+      - name: Executar testes unitários (EP, BVA, mocks e stubs)
+        run: npm run test:unit
+
+      - name: Executar cenários BDD (Gherkin / Cucumber)
+        run: npm run test:bdd
 
       - name: Executar testes de integração e persistência
         run: npm run test:integration
@@ -45,9 +54,7 @@ jobs:
         run: npm run test:security
 
       - name: Validar cobertura mínima de linhas (>= 70%)
-        run: |
-          node --experimental-test-coverage --test-coverage-lines=70 --import tsx --test \
-            tests/integration/*.test.ts tests/non-functional/*.test.ts
+        run: npm run test:coverage
 
       - name: Auditoria de vulnerabilidades (npm audit)
         run: npm audit --audit-level=high
@@ -63,10 +70,14 @@ jobs:
     name: Teste de Carga K6 (RNF02 < 3s)
     needs: build-and-test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Configurar Node.js 24
         uses: actions/setup-node@v4
@@ -102,7 +113,8 @@ jobs:
 
           curl -fsS http://127.0.0.1:3001/api/health
           echo ""
-          k6 run --summary-export=k6-summary.json tests/non-functional/load.js
+          set -o pipefail
+          k6 run --summary-export=k6-summary.json tests/non-functional/load.js 2>&1 | tee k6-output.txt
 
       - name: Publicar relatório de carga K6
         if: always()
@@ -111,5 +123,23 @@ jobs:
           name: k6-load-report
           path: |
             k6-summary.json
+            k6-output.txt
             server-k6.log
           retention-days: 14
+
+      - name: Salvar evidência real K6 em docs/evidencias (quando ausente ou disparo manual)
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || hashFiles('docs/evidencias/k6-summary.json') == '') }}
+        run: |
+          mkdir -p docs/evidencias
+          cp k6-summary.json docs/evidencias/k6-summary.json
+          cp k6-output.txt docs/evidencias/k6-output.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidencias/k6-summary.json docs/evidencias/k6-output.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: registra evidencias reais do ensaio de carga K6 [skip ci]"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              sleep 3
+            done
+          fi
